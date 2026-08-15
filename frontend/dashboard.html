@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Tasks — Task Manager</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script>
+    // Restore dark mode before first paint — prevents flash
+    if (localStorage.getItem("theme") === "dark") {
+      document.documentElement.setAttribute("data-theme", "dark");
+    }
+  </script>
+</head>
+<body>
+
+  <!-- ===== HEADER ===== -->
+
+  <!-- ===== HEADER ===== -->
+  <header>
+    <div class="header-inner">
+      <a href="dashboard.html" class="header-brand" aria-label="Task Manager dashboard">
+        <span class="brand-icon" aria-hidden="true">✅</span>
+        <span class="brand-name">Task<span>Manager</span></span>
+      </a>
+      <nav aria-label="Main navigation">
+        <span id="header-user-name" style="color:#c7d2fe;font-size:.88rem;"></span>
+        <button class="btn-dark-toggle" id="dark-toggle-btn" type="button"
+                aria-label="Toggle dark mode" title="Toggle dark mode">🌙</button>
+        <button class="btn-logout" id="logout-btn" type="button">Logout</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ===== MAIN ===== -->
+  <main>
+    <section class="dashboard-section" aria-labelledby="dashboard-heading">
+      <div class="dashboard-container">
+
+        <!-- Heading -->
+        <div class="dashboard-header">
+          <h2 id="dashboard-heading">📋 My Tasks</h2>
+          <p class="welcome-text" id="welcome-text">Loading your tasks…</p>
+        </div>
+
+        <!-- Offline / sync warning -->
+        <div id="sync-banner" class="sync-banner offline" role="status" aria-live="polite">
+          <span aria-hidden="true">⚠️</span>
+          <span id="sync-banner-text">Showing cached tasks. Unable to reach the server.</span>
+        </div>
+
+        <!-- ===== ADD TASK CARD ===== -->
+        <div class="add-task-card">
+          <h3><span aria-hidden="true">➕</span> Add New Task</h3>
+
+          <div id="form-alert" class="alert" role="alert" aria-live="polite"></div>
+
+          <form id="add-task-form" novalidate>
+            <div class="task-form-grid">
+
+              <!-- Title (full width) -->
+              <div class="form-group form-group-full">
+                <label for="task-title">Task Title <span aria-hidden="true">*</span></label>
+                <input
+                  type="text"
+                  id="task-title"
+                  name="title"
+                  placeholder="What needs to be done?"
+                  autocomplete="off"
+                  aria-required="true"
+                />
+                <span class="field-error" id="err-task-title" aria-live="polite"></span>
+                <!-- AI Suggest bar — sits under the title input -->
+                <div class="ai-suggest-bar">
+                  <button type="button" class="btn-ai-suggest" id="btn-ai-suggest"
+                          aria-label="Get AI suggestions for priority and due date">
+                    ✨ AI Suggest
+                  </button>
+                  <span class="ai-suggestion-result" id="ai-suggest-result" aria-live="polite"></span>
+                </div>
+              </div>
+
+              <!-- Due Date -->
+              <div class="form-group">
+                <label for="task-due-date">Due Date</label>
+                <input type="date" id="task-due-date" name="due_date" />
+              </div>
+
+              <!-- Priority -->
+              <div class="form-group">
+                <label for="task-priority">Priority</label>
+                <select id="task-priority" name="priority">
+                  <option value="low">Low</option>
+                  <option value="medium" selected>Medium</option>
+                  <option value="high">High</option>
+                </select>
+              </div>
+
+              <!-- Add button -->
+              <div class="form-group" style="display:flex;align-items:flex-end;">
+                <button type="submit" class="btn btn-primary btn-full" id="add-task-btn">
+                  Add Task
+                </button>
+              </div>
+
+            </div>
+          </form>
+        </div>
+
+        <!-- ===== AI PANEL ===== -->
+        <div class="ai-section" aria-label="AI features">
+          <p class="ai-section-title">
+            <span aria-hidden="true">🤖</span> AI Assistant (Powered by Groq)
+          </p>
+
+          <!-- Top row: Smart Create + Summary -->
+          <div class="ai-grid">
+
+            <!-- Smart Create -->
+            <div class="ai-card">
+              <div class="ai-card-title">
+                <span aria-hidden="true">💬</span> Smart Task Creation
+              </div>
+              <p style="font-size:.8rem;color:var(--color-text-muted);margin-bottom:var(--space-sm);">
+                Describe a task in plain language — AI will structure it for you.
+              </p>
+              <div class="smart-create-row">
+                <input
+                  type="text"
+                  id="smart-create-input"
+                  placeholder='e.g. "call doctor tomorrow"'
+                  autocomplete="off"
+                  aria-label="Describe a task in natural language"
+                />
+                <button type="button" class="btn-ai-suggest" id="btn-smart-create">
+                  ✨ Create
+                </button>
+              </div>
+              <div class="smart-create-preview" id="smart-create-preview" aria-live="polite"></div>
+              <button type="button" class="btn-smart-add" id="btn-smart-add" aria-label="Add the AI-created task">
+                ✅ Add This Task
+              </button>
+            </div>
+
+            <!-- Summary -->
+            <div class="ai-card">
+              <div class="ai-card-title">
+                <span aria-hidden="true">📊</span> Task Summary
+              </div>
+              <p style="font-size:.8rem;color:var(--color-text-muted);margin-bottom:var(--space-sm);">
+                Get an AI-generated overview of all your current tasks.
+              </p>
+              <button type="button" class="btn btn-outline btn-sm" id="btn-get-summary">
+                📊 Get Summary
+              </button>
+              <div class="summary-text" id="ai-summary-text" aria-live="polite"></div>
+            </div>
+
+          </div>
+
+          <!-- Chatbot (full width) -->
+          <div class="chatbot-card" aria-label="AI Chatbot">
+            <div class="ai-card-title" style="margin-bottom:var(--space-md);">
+              <span aria-hidden="true">🗨️</span> AI Chat Assistant
+            </div>
+
+            <!-- Message thread -->
+            <div class="chat-messages" id="chat-messages" aria-live="polite" aria-label="Chat messages">
+              <!-- Typing indicator (always last child) -->
+              <div class="chat-typing" id="chat-typing" aria-label="AI is typing" aria-hidden="true">
+                <span></span><span></span><span></span>
+              </div>
+            </div>
+
+            <!-- Input row -->
+            <div class="chat-input-row">
+              <input
+                type="text"
+                id="chat-input"
+                placeholder="Ask me anything about your tasks…"
+                autocomplete="off"
+                aria-label="Chat message"
+              />
+              <button type="button" class="btn-chat-send" id="btn-chat-send">
+                Send
+              </button>
+            </div>
+          </div>
+        </div>
+        <!-- /AI PANEL -->
+
+        <!-- ===== TASK LIST ===== -->
+        <div class="task-list-container" aria-label="Task list">
+          <div class="task-list-header">
+            <h3>All Tasks</h3>
+            <span class="task-count-badge" id="task-count-badge" aria-live="polite">0</span>
+          </div>
+          <div id="task-list" aria-live="polite" aria-label="Task items"></div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== FOOTER ===== -->
+  <footer>
+    <p>&copy; 2026 TaskManager. All rights reserved.</p>
+  </footer>
+
+  <!-- Script load order: config → auth → script → ai -->
+  <script src="config.js"></script>
+  <script src="auth.js"></script>
+  <script src="script.js"></script>
+  <script src="ai.js"></script>
+
+  <!-- Dark mode toggle — inline so it always runs regardless of other script errors -->
+  <script>
+    (function () {
+      var btn = document.getElementById("dark-toggle-btn");
+      if (!btn) return;
+
+      // Set correct icon based on current theme
+      btn.textContent =
+        document.documentElement.getAttribute("data-theme") === "dark" ? "☀️" : "🌙";
+
+      btn.addEventListener("click", function () {
+        var isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        if (isDark) {
+          document.documentElement.removeAttribute("data-theme");
+          localStorage.setItem("theme", "light");
+          btn.textContent = "🌙";
+        } else {
+          document.documentElement.setAttribute("data-theme", "dark");
+          localStorage.setItem("theme", "dark");
+          btn.textContent = "☀️";
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

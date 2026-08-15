@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Register — Task Manager</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script>
+    // Restore dark mode before first paint — prevents flash
+    if (localStorage.getItem("theme") === "dark") {
+      document.documentElement.setAttribute("data-theme", "dark");
+    }
+  </script>
+</head>
+<body>
+
+  <!-- ===== HEADER ===== -->
+  <header>
+    <div class="header-inner">
+      <a href="index.html" class="header-brand" aria-label="Task Manager home">
+        <span class="brand-icon" aria-hidden="true">✅</span>
+        <span class="brand-name">Task<span>Manager</span></span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="signin.html" class="nav-link btn-nav-outline">Sign In</a>
+        <a href="register.html" class="nav-link btn-nav-primary" aria-current="page">Register</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ===== MAIN ===== -->
+  <main>
+    <section class="auth-section" aria-labelledby="register-heading">
+      <div class="auth-card">
+        <h2 id="register-heading">Create Account</h2>
+        <p class="auth-subtitle">Join Task Manager and start organising today.</p>
+
+        <!-- Global error / success alerts -->
+        <div id="alert-error"   class="alert alert-error"   role="alert"   aria-live="polite"></div>
+        <div id="alert-success" class="alert alert-success" role="status"  aria-live="polite"></div>
+
+        <form id="register-form" novalidate>
+
+          <!-- Name -->
+          <div class="form-group">
+            <label for="reg-name">Full Name</label>
+            <input
+              type="text"
+              id="reg-name"
+              name="name"
+              placeholder="Your full name"
+              autocomplete="name"
+            />
+            <span class="field-error" id="err-name" aria-live="polite"></span>
+          </div>
+
+          <!-- Email -->
+          <div class="form-group">
+            <label for="reg-email">Email Address</label>
+            <input
+              type="email"
+              id="reg-email"
+              name="email"
+              placeholder="you@example.com"
+              autocomplete="email"
+            />
+            <span class="field-error" id="err-email" aria-live="polite"></span>
+          </div>
+
+          <!-- Password (simulated — not sent to backend) -->
+          <div class="form-group">
+            <label for="reg-password">Password</label>
+            <input
+              type="password"
+              id="reg-password"
+              name="password"
+              placeholder="Create a password"
+              autocomplete="new-password"
+            />
+            <span class="field-error" id="err-password" aria-live="polite"></span>
+          </div>
+
+          <!-- Confirm Password -->
+          <div class="form-group">
+            <label for="reg-confirm">Confirm Password</label>
+            <input
+              type="password"
+              id="reg-confirm"
+              name="confirm"
+              placeholder="Repeat your password"
+              autocomplete="new-password"
+            />
+            <span class="field-error" id="err-confirm" aria-live="polite"></span>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-full" id="register-btn">
+            Register
+          </button>
+        </form>
+
+        <p class="auth-footer-link">
+          Already have an account? <a href="signin.html">Sign In</a>
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== FOOTER ===== -->
+  <footer>
+    <p>&copy; 2026 TaskManager. All rights reserved.</p>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="auth.js"></script>
+</body>
+</html>
